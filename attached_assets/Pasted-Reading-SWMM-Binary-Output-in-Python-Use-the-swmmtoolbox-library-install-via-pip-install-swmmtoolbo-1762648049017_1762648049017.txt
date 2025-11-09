@@ -1,0 +1,67 @@
+Reading SWMM Binary Output in Python
+Use the swmmtoolbox library (install via pip install swmmtoolbox) to read SWMM5 binary .out files. It allows extracting time series data for nodes, links, and system variables into pandas DataFrames.
+ICM InfoWorks Observed-Predicted CSV Format
+InfoWorks ICM uses specific CSV formats for importing time series data, such as flow surveys (observed data) for comparison with predicted (simulated) results in custom graphs. The format includes:
+	•	Optional comments starting with ;;.
+	•	“Global” and “Local” rows for event properties (e.g., name, type, units, location).
+	•	Time series data with an optional DateTime column and value columns (e.g., Depth, Flow, Velocity).
+	•	Units are optional; if omitted, ICM assumes current display units.
+	•	Multiple subevents can be included by repeating Global/Local sections.
+Based on ICM documentation, a basic flow survey CSV for observed data (which can represent SWMM output for comparison) might look like this example for a single location’s flow:
+;;InfoWorks Data Import File
+Global
+Name,MyEvent
+Type,Flow
+Units,m3/s
+Local
+Location,MyLinkID
+Sensor,FlowSensor
+DateTime,Value
+2025-11-08 00:00:00,0.0
+2025-11-08 00:05:00,0.1
+2025-11-08 00:10:00,0.2
+Check ICM help (e.g., “Flow Survey Data - CSV File Format”) for exact requirements, as examples are often image-based. For observed-predicted comparisons, import this as a flow survey event in ICM, then use the “Observed / Predicted report” or custom graphs to compare with ICM simulations.
+Converting SWMM Output to ICM CSV
+	1	Install swmmtoolbox and pandas if needed.
+	2	Extract time series from the SWMM .out file (e.g., flow for a specific link).
+	3	Format the DataFrame with DateTime and value columns.
+	4	Add Global/Local headers.
+	5	Export to CSV.
+Example Python Code
+Assume you have a SWMM output file model.out and want to extract flow for link ‘Link1’, converting to ICM flow survey CSV format. Adjust IDs, variables, and start time as needed.
+from swmmtoolbox import swmmtoolbox
+import pandas as pd
+from datetime import datetime, timedelta
+
+# Extract time series data (e.g., flow for link 'Link1')
+# swmmtoolbox.extract returns a DataFrame with index as time steps (in minutes from start)
+data = swmmtoolbox.extract('model.out', 'link,Link1,Flow_rate')
+
+# Assume simulation starts at a specific datetime; adjust as per your model
+start_time = datetime(2025, 11, 8, 0, 0, 0)  # YYYY, MM, DD, HH, MM, SS
+data.index = [start_time + timedelta(minutes=i) for i in data.index]
+
+# Rename column to 'Value' for ICM format
+data.columns = ['Value']
+
+# Prepare CSV lines with Global/Local headers
+csv_lines = [
+    ';;InfoWorks Data Import File',
+    'Global',
+    'Name,SWMM_Imported_Event',
+    'Type,Flow',
+    'Units,cms',  # Adjust units (e.g., cms for cubic meters per second)
+    'Local',
+    'Location,Link1',  # Use your SWMM link/node ID
+    'Sensor,FlowSensor',
+    'DateTime,Value'
+]
+
+# Append data rows
+for dt, value in data.iterrows():
+    csv_lines.append(f"{dt.strftime('%Y-%m-%d %H:%M:%S')},{value['Value']}")
+
+# Write to CSV
+with open('output_for_icm.csv', 'w') as f:
+    f.write('\n'.join(csv_lines))
+This creates output_for_icm.csv importable into ICM as a flow survey event. For multiple variables/locations, add columns (e.g., Depth,Velocity) or repeat Global/Local sections. Test import in ICM and adjust based on error messages or documentation. If your SWMM data includes observed values, add an ‘Observed’ column; otherwise, this treats SWMM output as “observed” for comparison.
