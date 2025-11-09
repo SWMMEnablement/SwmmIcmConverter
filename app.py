@@ -598,15 +598,20 @@ else:
         ### Step-by-step guide:
         
         1. **Upload** your SWMM binary output file (.out)
-        2. **Choose conversion mode:**
+        2. **Choose a preset template** (optional) for quick setup of common scenarios:
+           - Link Flow Survey - Flow rate from multiple links
+           - Node Depth Monitoring - Depth from multiple nodes
+           - Link Hydraulics - Flow, depth, and velocity from a single link
+           - Node Hydraulics - Inflow, depth, and head from a single node
+        3. **Choose conversion mode:**
            - **Single Element**: Extract one variable from one element
            - **Batch Conversion**: Extract the same variable from multiple elements
            - **Multiple Variables**: Extract multiple variables from one element
-        3. **Select** element(s) and variable(s) from dropdown lists
-        4. **Set** the simulation start date and time
-        5. **Optional:** Apply time filtering, resampling, or unit conversion
-        6. **Generate** and download the ICM-formatted CSV file
-        7. **Import** the CSV file into ICM InfoWorks as a flow survey event
+        4. **Select** element(s) and variable(s) from dropdown lists
+        5. **Set** the simulation start date and time
+        6. **Optional:** Apply time filtering, resampling, or unit conversion
+        7. **Generate** and download the ICM-formatted CSV file
+        8. **Import** the CSV file into ICM InfoWorks as a flow survey event
         
         ### Common Variables:
         
